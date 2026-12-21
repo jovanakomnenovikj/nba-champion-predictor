@@ -1,6 +1,6 @@
 # NBA Champion Predictor 2026/27
 
-An AI-powered NBA championship prediction platform that combines machine learning, historical basketball statistics, playoff simulations, and large language models (LLMs) to estimate each team's probability of winning the NBA Championship.
+An AI-powered NBA championship prediction platform that combines machine learning, historical basketball statistics, playoff simulations, and large language models (LLMs) to estimate each team's probability of winning the 2026/27 NBA Championship.
 
 The goal is to go beyond simple team rankings by combining statistical performance with predictive modeling and explainable AI. Each prediction is supported by measurable basketball indicators and an LLM-generated analysis that highlights the factors influencing the forecast.
 
