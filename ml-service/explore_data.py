@@ -253,4 +253,120 @@ con.sql("""
     ORDER BY season
 """).show()
 
+
+con.sql("""
+    SELECT
+        A.game_id,
+        A.team_id,
+        A.pts,
+        A.opp_team_id,
+        A.win,
+        B.team_id AS opponent_team,
+        B.pts AS opponent_pts,
+        B.win AS opponent_win
+    FROM nba.team_game_logs AS A
+    JOIN nba.team_game_logs AS B
+        ON A.game_id = B.game_id
+        AND A.team_id <> B.team_id
+    WHERE A.game_id LIKE '002%'
+    AND (
+    (A.pts > B.pts AND A.win = false)
+    OR
+    (A.pts < B.pts AND A.win = true)
+    )
+    LIMIT 10
+""").show()
+
+
+con.sql("""
+    SELECT
+        A.game_id,
+        A.team_id,
+        A.pts,
+        A.opp_team_id,
+        A.win,
+        B.team_id AS opponent_team,
+        B.pts AS opponent_pts,
+        B.win AS opponent_win
+    FROM nba.team_game_logs AS A
+    JOIN nba.team_game_logs AS B
+        ON A.game_id = B.game_id
+        AND A.team_id <> B.team_id
+    WHERE A.game_id LIKE '002%'
+    AND (A.pts = B.pts)
+    LIMIT 10
+""").show()
+
+con.sql("""
+    SELECT game_id,
+    COUNT(*) AS total_rows,
+    COUNT(CASE WHEN home = true THEN 1 END) AS home_teams
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%'
+    GROUP BY game_id
+""").show()
+
+con.sql("""
+    SELECT
+        game_id,
+        COUNT(*) AS total_rows,
+        COUNT(CASE WHEN home = true THEN 1 END) AS home_teams
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%'
+    GROUP BY game_id
+    HAVING COUNT(CASE WHEN home = true THEN 1 END) <> 1
+""").show()
+
+con.sql("""
+    SELECT
+        SUBSTRING(game_id, 1, 3) AS game_type,
+        COUNT(DISTINCT game_id) AS total_games
+    FROM nba.team_game_logs
+    GROUP BY game_type
+    ORDER BY game_type
+""").show()
+
+con.sql("""
+    SELECT
+        season,
+        COUNT(DISTINCT game_id) AS total_games      
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%'
+    GROUP BY season
+    ORDER BY season
+    """).show()
+
+con.sql("""
+    SELECT
+        season,
+        COUNT(DISTINCT team_id) AS total_teams    
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%'
+    GROUP BY season
+    ORDER BY season
+""").show()
+
+con.sql("""
+    SELECT       
+     team_id,
+     COUNT(DISTINCT game_id) AS total_games   
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%' AND season = 2026
+    GROUP BY team_id
+    ORDER BY total_games
+""").show()
+
+con.sql("""
+    SELECT
+        team_id,
+        COUNT(*) AS total_games,
+        COUNT(CASE WHEN win = true THEN 1 END) AS wins,
+        COUNT(CASE WHEN win = false THEN 1 END) AS losses
+    FROM nba.team_game_logs
+    WHERE game_id LIKE '002%'
+      AND season = 2026
+    GROUP BY team_id
+    ORDER BY team_id
+""").show()
+
 print("Finished!")
