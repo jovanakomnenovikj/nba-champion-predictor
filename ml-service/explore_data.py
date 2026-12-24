@@ -951,4 +951,133 @@ SELECT
 FROM training_data
 """).show()
 
+
+
+
+con.sql("""
+SELECT
+    B.team_id,
+    B.pts AS bbref_points,
+    SUM(G.pts) AS game_log_points
+FROM nba.bbref_team_stats B
+JOIN nba.team_game_logs G
+    ON B.team_id = G.team_id
+    AND B.season = G.season
+WHERE B.season = 2026
+  AND G.game_id LIKE '002%'
+GROUP BY B.team_id, B.pts
+ORDER BY B.team_id
+""").show()
+
+con.sql("""
+SELECT
+    season,
+    COUNT(DISTINCT game_id) AS total_games,
+    COUNT(DISTINCT team_id) AS total_teams
+FROM nba.team_game_logs
+WHERE season BETWEEN 1997 AND 2009
+  AND game_id LIKE '002%'
+GROUP BY season
+ORDER BY season
+""").show()
+
+con.sql("""
+SELECT
+    season,
+    COUNT(*) AS total_rows,
+    COUNT(DISTINCT game_id) AS total_games,
+    COUNT(DISTINCT team_id) AS total_teams,
+    COUNT(*) FILTER (WHERE pts IS NULL) AS missing_points
+FROM nba.team_game_logs
+WHERE season BETWEEN 1997 AND 2009
+  AND game_id LIKE '002%'
+GROUP BY season
+ORDER BY season
+""").show()
+
+con.sql("""
+SELECT
+    season,
+    COUNT(*) AS total_rows,
+    COUNT(*) FILTER (WHERE win IS NULL) AS missing_wins,
+    COUNT(*) FILTER (WHERE win = true) AS wins,
+    COUNT(*) FILTER (WHERE win = false) AS losses
+FROM nba.team_game_logs
+WHERE season BETWEEN 1997 AND 2009
+  AND game_id LIKE '002%'
+GROUP BY season
+ORDER BY season
+""").show()
+
+con.sql("""
+WITH team_games AS (
+    SELECT
+        season,
+        team_id,
+        COUNT(*) AS games_played
+    FROM nba.team_game_logs
+    WHERE season BETWEEN 1997 AND 2009
+      AND game_id LIKE '002%'
+    GROUP BY season, team_id
+)
+SELECT
+    season,
+    COUNT(*) AS teams,
+    MIN(games_played) AS min_games,
+    MAX(games_played) AS max_games,
+    AVG(games_played) AS avg_games
+FROM team_games
+GROUP BY season
+ORDER BY season
+""").show()
+
+con.sql("""
+SELECT
+    season,
+    playoff_round,
+    COUNT(DISTINCT game_id) AS games
+FROM nba.schedule
+WHERE season BETWEEN 1997 AND 2009
+  AND game_type = 'playoffs'
+GROUP BY season, playoff_round
+ORDER BY season, playoff_round
+""").show()
+
+con.sql("""
+SELECT
+    season,
+    team_id,
+    COUNT(*) AS finals_games,
+    SUM(CASE WHEN win = true THEN 1 ELSE 0 END) AS finals_wins
+FROM nba.team_game_logs
+WHERE season BETWEEN 2002 AND 2009
+  AND game_id IN (
+      SELECT game_id
+      FROM nba.schedule
+      WHERE season BETWEEN 2002 AND 2009
+        AND playoff_round = 4
+  )
+GROUP BY season, team_id
+ORDER BY season, finals_wins DESC
+""").show()
+con.sql("""
+SELECT
+    A.season,
+    A.team_id,
+    COUNT(*) AS games_played,
+    SUM(CASE WHEN A.win = true THEN 1 ELSE 0 END) AS wins,
+    SUM(CASE WHEN A.win = false THEN 1 ELSE 0 END) AS losses,
+    ROUND(AVG(A.pts), 2) AS avg_points,
+    ROUND(AVG(B.pts), 2) AS avg_points_allowed,
+    ROUND(AVG(A.pts - B.pts), 2) AS point_differential
+FROM nba.team_game_logs A
+JOIN nba.team_game_logs B
+    ON A.game_id = B.game_id
+    AND A.opp_team_id = B.team_id
+WHERE A.season BETWEEN 2002 AND 2009
+  AND A.game_id LIKE '002%'
+GROUP BY A.season, A.team_id
+ORDER BY A.season, A.team_id
+""").show()
+
 print("Finished!")
