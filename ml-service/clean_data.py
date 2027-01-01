@@ -50,7 +50,5 @@ regular_season = regular_season[
     regular_season["tov"] >= 0
 ].copy()
 
-output_path = Path(__file__).parent / "regular_season_clean.csv"
-regular_season.to_csv(output_path, index=False)
-
+output_path = Path(__file__).parent.parent / "regular_season_clean.csv"
 print(f"Cleaned dataset shape: {regular_season.shape}")
