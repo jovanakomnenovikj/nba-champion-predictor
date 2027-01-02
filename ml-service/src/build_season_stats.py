@@ -36,4 +36,4 @@ team_season_stats.to_csv(
 print("Updated dataset shape:", team_season_stats.shape)
 print("\nDefensive Rating:")
 print(team_season_stats[["season", "team_id", "defensive_rating"]].head(10))
-print("\nMissing Defensive Rating:", team_season_stats["defensive_rating"].isna().sum())
+print("\nMissing Defensive Rating:", team_season_stats["defensive_rating"].isna().sum()) 
