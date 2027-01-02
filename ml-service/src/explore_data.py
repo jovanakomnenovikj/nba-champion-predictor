@@ -1080,4 +1080,4 @@ GROUP BY A.season, A.team_id
 ORDER BY A.season, A.team_id
 """).show()
 
-print("Finished!")
+print("Finished!") 
