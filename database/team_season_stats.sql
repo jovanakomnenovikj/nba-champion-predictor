@@ -62,3 +62,4 @@ team_stats AS (
     FROM read_csv_auto('ml-service/data/processed/regular_season_clean.csv')
     GROUP BY season, team_id
 )
+
