@@ -97,4 +97,4 @@ print(
     regular_season[
         ["season", "team_id", "defensive_rating"]
     ].head(10)
-)
+) 
